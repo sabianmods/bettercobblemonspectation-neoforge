@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.batmite2b.battlecam.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BattleFaintHandlerMixin",
+    "BattleGUISelectActionMixin",
+    "BattleHealthChangeHandlerMixin",
+    "BattleMessageHandlerMixin",
+    "CameraMixin",
+    "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "HeldItemRendererMixin",
+    "InGameHudMixin",
+    "PlayPosableAnimationHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

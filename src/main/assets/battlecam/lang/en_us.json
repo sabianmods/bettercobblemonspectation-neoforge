@@ -1,0 +1,9 @@
+{
+  "modmenu.nameTranslation.battlecam": "BattleCam",
+  "category.battlecam": "BattleCam",
+  "key.battlecam.toggle_own_body": "Toggle Own Body",
+  "key.battlecam.cycle_mode": "Cycle BattleCam Mode",
+  "key.battlecam.next_shot": "Next BattleCam Shot",
+  "key.battlecam.prev_shot": "Previous BattleCam Shot",
+  "message.battlecam.join_hint": "BattleCam ready. Press F6 during a battle to cycle camera modes."
+}

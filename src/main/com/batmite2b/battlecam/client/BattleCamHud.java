@@ -1,0 +1,30 @@
+package com.batmite2b.battlecam.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+
+public final class BattleCamHud {
+    private static final int PADDING_X = 8;
+    private static final int PADDING_BOTTOM = 8;
+    private static final int LINE_SPACING = 12;
+
+    private BattleCamHud() {
+    }
+
+    public static void render(GuiGraphics context) {
+        if (BattleCamClient.STATE.shouldShowHud()) {
+            Minecraft client = Minecraft.getInstance();
+            if (client.player != null && client.font != null) {
+                if (!BattleScreenUtil.isCobblemonBattleScreenOpen(client.screen)) {
+                    String line1 = BattleCamClient.STATE.getHudText();
+                    String line2 = BattleCamClient.STATE.context == BattleViewContext.OWN_BATTLE ? "F6: Mode | F9: Body | F7/F8: Shots" : "F6: Mode | F7/F8: Shots";
+                    int screenHeight = context.guiHeight();
+                    int yLine2 = screenHeight - 8 - client.font.lineHeight;
+                    int yLine1 = yLine2 - 12;
+                    context.drawString(client.font, line1, 8, yLine1, 16777215);
+                    context.drawString(client.font, line2, 8, yLine2, 11184810);
+                }
+            }
+        }
+    }
+}

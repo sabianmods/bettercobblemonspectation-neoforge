@@ -1,0 +1,9 @@
+{
+  "modmenu.nameTranslation.battlecam": "BattleCam",
+  "category.battlecam": "BattleCam",
+  "key.battlecam.toggle_own_body": "Mostrar u ocultar tu cuerpo",
+  "key.battlecam.cycle_mode": "Cambiar modo de BattleCam",
+  "key.battlecam.next_shot": "Siguiente toma de BattleCam",
+  "key.battlecam.prev_shot": "Toma anterior de BattleCam",
+  "message.battlecam.join_hint": "BattleCam listo. Presiona F6 durante una batalla para cambiar entre modos de camara."
+}
