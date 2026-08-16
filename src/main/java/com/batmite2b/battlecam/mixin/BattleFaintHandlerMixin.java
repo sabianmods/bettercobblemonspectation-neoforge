@@ -1,5 +1,3 @@
-//Need to check against Cobblemon's network-handler code if camera doesn't jump on pokemon fainting. At least thats how I think its supposed to work?
-
 package com.batmite2b.battlecam.mixin;
 
 import com.batmite2b.battlecam.client.BattleActionEvent;

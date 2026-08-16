@@ -441,7 +441,7 @@ public final class BattleCameraDirector {
         switch (kind) {
             case MEGA:
                 return this.computeMegaRevealPoseFrontal(focus, postCryProgress);
-            case ULTRA_BURST:
+            case ULTRA_BURST: {
                 double pulse = Math.sin(progress * Math.PI * 3.0F) * 0.18 * scale;
                 double distance = lerp(6.4, 3.5F, eased) * scale - pulse;
                 double sideOffset = lerp(-2.4, 0.55, eased) * scale;
@@ -450,7 +450,8 @@ public final class BattleCameraDirector {
                 cameraPos = cameraAroundFace(focus, distance, sideOffset + orbit, height);
                 fov = (float) lerp(72.0F, 40.0F, eased);
                 break;
-            case TERA:
+            }
+            case TERA: {
                 double sparkleBeat = Math.sin(progress * Math.PI * 4.0F) * 0.12 * scale;
                 double distance = lerp(10.5F, 4.9, eased) * scale - sparkleBeat;
                 double sideOffset = lerp(4.8, -0.45, eased) * scale;
@@ -459,7 +460,8 @@ public final class BattleCameraDirector {
                 cameraPos = cameraAroundFace(focus, distance, sideOffset + drift, height);
                 fov = (float) lerp(86.0F, 48.0F, eased);
                 break;
-            case DYNAMAX:
+            }
+            case DYNAMAX: {
                 double distance = lerp(12.5F, 8.4, eased) * scale;
                 double sideOffset = lerp(3.8, 0.8, eased) * scale;
                 double height = lerp(4.4, 1.65, eased) * scale;
@@ -467,7 +469,8 @@ public final class BattleCameraDirector {
                 cameraPos = cameraAroundFace(focus, distance + arc, sideOffset, height);
                 fov = (float) lerp(92.0F, 58.0F, eased);
                 break;
-            case FORM_CHANGE:
+            }
+            case FORM_CHANGE: {
                 double distance = lerp(6.1, 3.8, eased) * scale;
                 double sideOffset = lerp(-1.7, 0.25F, eased) * scale;
                 double height = lerp(1.05, 0.08, eased) * scale;
@@ -475,6 +478,7 @@ public final class BattleCameraDirector {
                 cameraPos = cameraAroundFace(focus, distance, sideOffset + orbit, height);
                 fov = (float) lerp(70.0F, 46.0F, eased);
                 break;
+            }
             default:
                 cameraPos = body.add(front.scale(5.4 * scale)).add(side.scale(0.9 * scale)).add(0.0F, 0.6 * scale, 0.0F);
                 fov = 64.0F;
@@ -890,4 +894,116 @@ public final class BattleCameraDirector {
     }
 
     private static Vec3 cameraAroundFace(GimmickFocus focus, double frontDistance, double sideOffset, double heightOffset) {
-        return focus.face().add(focus.front()
+        return focus.face().add(focus.front().scale(frontDistance)).add(focus.side().scale(sideOffset)).add(0.0F, heightOffset, 0.0F);
+    }
+
+    private CameraPose buildPose(Vec3 cameraPos, Vec3 lookAt, float fov) {
+        float yaw = lookYaw(cameraPos, lookAt);
+        float pitch = lookPitch(cameraPos, lookAt);
+        return new CameraPose(cameraPos, yaw, pitch, fov);
+    }
+
+    private static float lookYaw(Vec3 from, Vec3 to) {
+        Vec3 d = to.subtract(from);
+        return (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0F);
+    }
+
+    private static float lookPitch(Vec3 from, Vec3 to) {
+        Vec3 d = to.subtract(from);
+        double horizontal = Math.sqrt(d.x * d.x + d.z * d.z);
+        return (float) (-Math.toDegrees(Math.atan2(d.y, horizontal)));
+    }
+
+    private static double lerp(double a, double b, float t) {
+        return a + (b - a) * (double) t;
+    }
+
+    private static float clamp01(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
+    }
+
+    private static float easeInOut(float t) {
+        return (float) (0.5F - 0.5F * Math.cos(Math.PI * t));
+    }
+
+    private static float easeOut(float t) {
+        return (float) (1.0F - Math.pow(1.0F - t, 3.0F));
+    }
+
+    public void nextShot() {
+        this.index = (this.index + 1) % this.getCurrentShotList().size();
+        this.shotStartMs = System.currentTimeMillis();
+        this.cutNextPose = true;
+    }
+
+    public void previousShot() {
+        --this.index;
+        if (this.index < 0) {
+            this.index = this.getCurrentShotList().size() - 1;
+        }
+        this.shotStartMs = System.currentTimeMillis();
+        this.cutNextPose = true;
+    }
+
+    public String getCurrentShotId() {
+        if (this.activeGimmickScene != null) {
+            return "gimmick_" + this.activeGimmickScene.kind().name().toLowerCase();
+        } else if (this.activeActionScene != null) {
+            return "action_" + this.activeActionScene.kind().name().toLowerCase();
+        } else {
+            List<String> shots = this.getCurrentShotList();
+            if (this.index >= shots.size()) {
+                this.index = 0;
+            }
+            return (String) shots.get(this.index);
+        }
+    }
+
+    private List<String> getCurrentShotList() {
+        return this.lastDoubles ? this.doubleShots : this.singleShots;
+    }
+
+    private static record GimmickFocus(Vec3 body, Vec3 face, Vec3 front, Vec3 side, double scale) {
+        private static GimmickFocus fromEntity(Entity entity, Vec3 battleCenter, Vec3 fallbackForward, boolean strictEntityFront) {
+            Vec3 body = entity.getBoundingBox().getCenter();
+            Vec3 toCenter = horizontalDirection(battleCenter.subtract(body));
+            Vec3 front = strictEntityFront ? toCenter : horizontalFacing(entity);
+            if (front.lengthSqr() < 1.0E-4) {
+                front = fallbackForward.lengthSqr() > 1.0E-4 ? fallbackForward.normalize() : new Vec3(1.0F, 0.0F, 0.0F);
+            }
+
+            if (!strictEntityFront && toCenter.lengthSqr() > 1.0E-4 && front.dot(toCenter) < 0.0F) {
+                front = front.scale(-1.0);
+            }
+
+            Vec3 side = new Vec3(-front.z, 0.0F, front.x);
+            double scale = Math.max(0.68, Math.min(3.6, Math.max(entity.getBbWidth() / 1.1, entity.getBbHeight() / 1.6)));
+            double faceForward = Math.max(0.12, Math.min(1.4, entity.getBbWidth() * 0.32));
+            Vec3 face = (new Vec3(body.x, entity.getY() + entity.getBbHeight() * 0.62, body.z)).add(front.scale(faceForward));
+            return new GimmickFocus(body, face, front, side, scale);
+        }
+
+        private static GimmickFocus fallback(Vec3 body, Vec3 battleCenter, Vec3 fallbackForward) {
+            Vec3 front = horizontalDirection(battleCenter.subtract(body));
+            if (front.lengthSqr() < 1.0E-4) {
+                front = fallbackForward.lengthSqr() > 1.0E-4 ? fallbackForward.normalize() : new Vec3(1.0F, 0.0F, 0.0F);
+            }
+
+            Vec3 side = new Vec3(-front.z, 0.0F, front.x);
+            return new GimmickFocus(body, body.add(0.0F, 0.25F, 0.0F), front, side, 1.0F);
+        }
+
+        private static Vec3 horizontalFacing(Entity entity) {
+            double yaw = Math.toRadians(entity.getYRot());
+            return (new Vec3(-Math.sin(yaw), 0.0F, Math.cos(yaw))).normalize();
+        }
+
+        private static Vec3 horizontalDirection(Vec3 direction) {
+            Vec3 horizontal = new Vec3(direction.x, 0.0F, direction.z);
+            return horizontal.lengthSqr() > 1.0E-4 ? horizontal.normalize() : Vec3.ZERO;
+        }
+    }
+
+    private static record BattleFlags(boolean hasDynamax, boolean hasTera) {
+    }
+}

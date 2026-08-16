@@ -16,7 +16,7 @@ public abstract class HeldItemRendererMixin {
     }
 
     @Inject(
-        method = "renderItem(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V",
+        method = "renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V",
         at = @At("HEAD"),
         cancellable = true
     )

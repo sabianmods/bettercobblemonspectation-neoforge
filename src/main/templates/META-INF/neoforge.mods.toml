@@ -2,7 +2,6 @@ modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
 issueTrackerURL=""
-
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
@@ -10,13 +9,16 @@ displayName="${mod_name}"
 authors="BatMite2B (original mod), Sabian (NeoForge port)"
 description='''Client-side cinematic spectate addon scaffold for Cobblemon - Neoforge port for 1.21.1'''
 
+[[mixins]]
+config="battlecam.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
     versionRange="[${neo_version},)"
     ordering="NONE"
     side="BOTH"
-
+    
 [[dependencies.${mod_id}]]
     modId="minecraft"
     type="required"

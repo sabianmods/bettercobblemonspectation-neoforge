@@ -343,7 +343,7 @@ public final class BattleCamState {
     public void setCinematicFocus(Vec3 cameraPos, Vec3 focusPos, List<UUID> focusUuids, boolean hideBattlePokemon, boolean hideDynamaxPokemon) {
         this.cinematicCameraPos = cameraPos;
         this.cinematicFocusPos = focusPos;
-        this.cinematicFocusUuids = (Set<UUID>) (focusUuids != null && !focusUuids.isEmpty() ? new HashSet(focusUuids) : Set.of());
+        this.cinematicFocusUuids = (Set<UUID>) (focusUuids != null && !focusUuids.isEmpty() ? new HashSet<>(focusUuids) : Set.of());
         this.cinematicHideBattlePokemon = hideBattlePokemon;
         this.cinematicHideDynamaxPokemon = hideDynamaxPokemon;
     }

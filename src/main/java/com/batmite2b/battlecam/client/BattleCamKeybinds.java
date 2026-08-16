@@ -32,7 +32,7 @@ public final class BattleCamKeybinds {
     }
 
     @SubscribeEvent
-    public static void onScreenKeyPress(ScreenEvent.KeyboardKeyPressed.Pre event) {
+    public static void onScreenKeyPress(ScreenEvent.KeyPressed.Pre event) {
         if (event.getKeyCode() == GLFW_KEY_F6 && BattleCamClient.STATE.isBattleContextActive()) {
             if (BattleScreenUtil.isCobblemonBattleScreenOpen(event.getScreen())) {
                 long now = System.currentTimeMillis();

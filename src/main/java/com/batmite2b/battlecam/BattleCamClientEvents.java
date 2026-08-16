@@ -6,6 +6,7 @@ import com.batmite2b.battlecam.client.BattleCamPerspectiveController;
 import com.batmite2b.battlecam.client.BattleScreenUtil;
 import com.batmite2b.battlecam.client.BattleViewContext;
 import com.batmite2b.battlecam.client.CobblemonBattleContextWatcher;
+import com.batmite2b.battlecam.client.BattleCamKeybinds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
